@@ -237,6 +237,9 @@ function handleGhost(targetPath, options) {
     } else {
       console.log(applyRes.success ? `${colors.green}${applyRes.message}${colors.reset}` : `${colors.yellow}${applyRes.message}${colors.reset}`);
     }
+    if (!applyRes.success) {
+      process.exit(1);
+    }
     return;
   }
 
@@ -378,7 +381,7 @@ function handleOptimize(targetPath, options) {
 }
 
 function handleGuard(targetPath, options) {
-  if (options.install) {
+    if (options.install) {
     const installRes = installGuard(targetPath, options);
     if (options.json) {
       console.log(JSON.stringify(installRes, null, 2));
@@ -386,6 +389,9 @@ function handleGuard(targetPath, options) {
       console.log(installRes.success
         ? `${colors.green}${installRes.message}${colors.reset}\nHook path: ${installRes.hookPath}\n`
         : `${colors.red}[Error] ${installRes.message}${colors.reset}\n`);
+    }
+    if (!installRes.success) {
+      process.exit(1);
     }
     return;
   }
@@ -398,6 +404,9 @@ function handleGuard(targetPath, options) {
       console.log(uninstallRes.success
         ? `${colors.green}${uninstallRes.message}${colors.reset}\n`
         : `${colors.yellow}${uninstallRes.message}${colors.reset}\n`);
+    }
+    if (!uninstallRes.success) {
+      process.exit(1);
     }
     return;
   }

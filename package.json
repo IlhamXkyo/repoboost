@@ -5,9 +5,15 @@
   "bin": {
     "repoboost": "./bin/repoboost.js"
   },
+  "files": [
+    "bin",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
   "main": "./src/index.js",
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test",
     "audit": "node ./bin/repoboost.js audit",
     "bloat": "node ./bin/repoboost.js bloat",
     "ghost": "node ./bin/repoboost.js ghost",

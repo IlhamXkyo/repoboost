@@ -5,13 +5,17 @@ const path = require('path');
 const { getGitDir, isGitRepo } = require('./git');
 
 function generatePreCommitScript(maxSizeMb = 5) {
-  const maxSizeBytes = maxSizeMb * 1024 * 1024;
+  const numericMax = Number(maxSizeMb);
+  if (!Number.isFinite(numericMax) || numericMax <= 0) {
+    throw new Error('maxSizeMb must be a positive finite number');
+  }
+  const maxSizeBytes = Math.round(numericMax * 1024 * 1024);
   return `#!/bin/sh
 # repoboost pre-commit guard
 # Generated automatically by repoboost. Do not edit manually.
 
 MAX_SIZE=${maxSizeBytes}
-MAX_SIZE_LABEL="${maxSizeMb}MB"
+MAX_SIZE_LABEL="${numericMax}MB"
 
 # Check for staged files exceeding size limit
 FAILED=0
@@ -85,7 +89,10 @@ function installGuard(cwd = process.cwd(), options = {}) {
   }
 
   const hookFile = path.join(hooksDir, 'pre-commit');
-  const maxSizeMb = options.maxSizeMb || 5;
+  const maxSizeMb = options.maxSizeMb !== undefined ? Number(options.maxSizeMb) : 5;
+  if (!Number.isFinite(maxSizeMb) || maxSizeMb <= 0) {
+    return { success: false, message: 'Invalid maxSizeMb: must be a positive number' };
+  }
 
   // If hook already exists, check if it's ours or someone else's
   if (fs.existsSync(hookFile)) {
